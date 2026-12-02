@@ -1,7 +1,4 @@
-os
-base64
 requests
-xml.etree.ElementTree 
 streamlit 
-dotenv 
+python-dotenv 
 groq 
