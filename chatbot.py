@@ -15,11 +15,24 @@ st.set_page_config(
     page_title="VibeAI",
     layout="wide",
     initial_sidebar_state="collapsed",)
+
 # Background
 st.markdown("""<style>
 @import url('https://googleapis.com');
 
-/* Streamlit red box aur ID logo hide karne ke liye */
+/* mobile screen ui */
+@media (max-width: 768px) {
+    .block-container {
+        padding-top: 2rem !important;
+        padding-bottom: 5rem !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;}
+
+    [data-testid="stChatInput"] {
+        bottom: 10px !important;
+        z-index: 9999 !important;}}
+
+/* for streamlit red box and id hide */
 #MainMenu, footer, header {visibility: hidden !important;}
 [data-testid="stToolbar"] {visibility: hidden !important;}
 .viewerBadge_container__r5tak, .styles_viewerBadge__CvC9N {display: none !important;}
