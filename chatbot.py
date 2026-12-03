@@ -15,9 +15,15 @@ st.set_page_config(
     page_title="VibeAI",
     layout="wide",
     initial_sidebar_state="collapsed",)
-#  Background
+# Background
 st.markdown("""<style>
 @import url('https://googleapis.com');
+
+/* Streamlit red box aur ID logo hide karne ke liye */
+#MainMenu, footer, header {visibility: hidden !important;}
+[data-testid="stToolbar"] {visibility: hidden !important;}
+.viewerBadge_container__r5tak, .styles_viewerBadge__CvC9N {display: none !important;}
+[class*="viewerBadge"] {display: none !important;}
 
 /* dark gradient background  */
 .stApp, [data-testid="stAppViewContainer"] {
