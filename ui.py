@@ -1,7 +1,6 @@
 import streamlit as st
 from chatbot import ask_groq_text, ask_groq_image
 import streamlit as st
-st.title("TEST WORKING")
 
 # page setup
 st.set_page_config(
