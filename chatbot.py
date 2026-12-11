@@ -1,40 +1,32 @@
+import json
+from pathlib import Path
 import os
 import base64
-import requests
-import xml.etree.ElementTree as ET
 from dotenv import load_dotenv
 from groq import Groq
+
+database = "data.json"
+data=[]
+
+try:
+    if Path(database).exists():
+        with open(database, "r", encoding="utf-8") as fs:
+            content = fs.read().strip()
+            if content:
+               data = json.loads(content)
+            else:
+                print("file is empty")
+    else:
+        print("no file exist")
+except Exception as err:
+    print(f"an exception occured as {err}")
 
 # Api key load
 load_dotenv(override=True)
 GROQ_KEY = os.getenv("GROQ_API_KEY")
 
-# function to get live news (saved for 5 mins)
-def get_live_news():
-    try:
-        res = requests.get("https://google.com", timeout=6)
-        root = ET.fromstring(res.content)
-        headlines = []
-        for item in root.findall(".//item")[:4]:
-            title = item.find("title").text.split(" - ")[0].strip()
-            headlines.append(f"- {title}")
-        return "\n".join(headlines)
-    except Exception:
-        return ""
-
-# function to get live weather
-def get_live_weather(city="Jaipur"):
-    try:
-        url = f"https://wttr.in{city}?format=%l:+%C,+Temperature:+%t,+Humidity:+%h,+Wind:+%w"
-        res = requests.get(url, timeout=6)
-        if res.status_code == 200 and "Unknown location" not in res.text:
-            return res.text.strip()
-    except Exception:
-        pass
-    return ""
-
 # function for groq ai
-def ask_groq_text(user_prompt, extra_info):
+def ask_groq_text(user_prompt):
     client = Groq(api_key=GROQ_KEY)
     system_msg = (
         "You are VibeAI, a helpful and professional assistant. "
@@ -43,7 +35,7 @@ def ask_groq_text(user_prompt, extra_info):
         "Do not include any website URLs or links in your answer. "
         "If you genuinely do not know something, politely say you do not know.")
 
-    final_prompt = f"{extra_info}\nUser Question: {user_prompt}".strip()
+    final_prompt = f"-\nUser Question: {user_prompt}".strip()
 
     active_models = ["qwen/qwen3.8-27b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"]
     last_err = ""
@@ -51,13 +43,15 @@ def ask_groq_text(user_prompt, extra_info):
         try:
             res = client.chat.completions.create(
                 model=m,
-                messages=[
-                    {"role": "system", "content": system_msg},
-                    {"role": "user", "content": final_prompt}
-                ],
+                messages=[{"role": "system", "content": system_msg}] + data + [{"role": "user", "content": final_prompt}],
                 temperature=0.5,
                 max_tokens=500)
-            return res.choices[0].message.content.strip()
+            reply= res.choices[0].message.content.strip()
+            data.append({'role':'user','content': user_prompt})
+            data.append({'role':'assistant','content':reply})
+            with open(database, 'w') as fs:
+                 json.dump(data, fs)
+            return reply
         except Exception as e:
             last_err = str(e)
             continue
