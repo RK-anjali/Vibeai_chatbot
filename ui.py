@@ -1,5 +1,5 @@
 import streamlit as st
-from chatbot import get_live_news, get_live_weather, ask_groq_text, ask_groq_image
+from chatbot import ask_groq_text, ask_groq_image
 
 # page setup
 st.set_page_config(
@@ -9,7 +9,6 @@ st.set_page_config(
 
 # Background
 st.markdown("""<style>
-@import url('https://googleapis.com');
 
 /* mobile screen ui */
 @media (max-width: 768px) {
@@ -139,11 +138,6 @@ label, p, span, div { color: #E2E8F0; }
 </div>
 """, unsafe_allow_html=True)
 
-# Streamlit cache decorators (from lines 152, 165, 176)
-# @st.cache_data(ttl=300)
-# @st.cache_data(ttl=300)
-# @st.cache_data(ttl=600)
-
 # session setup to store chat history and used images
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -201,29 +195,15 @@ if prompt:
         st.session_state.used_images.add(f"{uploaded_file.name}_{uploaded_file.size}")
     st.session_state.messages.append(user_msg)
 
-    q = prompt.lower().strip()
-
     try:
-        if current_image is not None:
-            reply = ask_groq_image(current_image, prompt)
-        else:
-            extra_info = ""
-            # fetch live news if user asks about news
-            if any(w in q for w in ["news", "headlines", "khabar", "samachar"]):
-                news_data = get_live_news()
-                if news_data:
-                    extra_info += f"\nLatest Live News Headlines:\n{news_data}\n"
-
-            # fetch live weather if user asks about weather
-            if any(w in q for w in ["weather", "temperature", "mausam", "mosam"]):
-                weather_data = get_live_weather()
-                if weather_data:
-                    extra_info += f"\nCurrent Weather Info: {weather_data}\n"
-
-            reply = ask_groq_text(prompt, extra_info)
+       if current_image is not None:
+        reply = ask_groq_image(current_image, prompt)
+       else:
+        reply = ask_groq_text(prompt)
 
     except Exception as e:
         reply = f"Error: {e}"
 
     st.session_state.messages.append({"role": "assistant", "content": reply})
     st.rerun()
+ 
