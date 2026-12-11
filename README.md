@@ -16,7 +16,7 @@ A conversational chatbot bilt using python and streamlit for real time user inte
  How to Run Locally
 
 1. Clone the repository:bash
-git clone https://github.com/your-username/VibeAI-Chatbot.git
+https://github.com/anjalisaini7296-alt/Vibeai_chatbot.git
 cd VibeAI-Chatbot
 Use code with caution.
 2. Install required libraries:bash
