@@ -23,5 +23,5 @@ Use code with caution.
 pip install -r requirements.txt
 Use code with caution.
 3. Run the application:bash
-streamlit run app.py
+streamlit run ui.py
 Use code with caution.
